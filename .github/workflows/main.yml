@@ -4,6 +4,12 @@ on:
   push:
     branches: [ "main" ]
 
+# 1. GLOBAL ENVIRONMENT VARIABLES (This fixes the credential error)
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  AWS_REGION: 'us-east-1'
+
 jobs:
   terraform-plan:
     runs-on: ubuntu-latest
@@ -17,12 +23,11 @@ jobs:
       - name: Terraform Init
         run: terraform init
 
-      # THIS IS YOUR DRIFT DETECTION
       - name: Terraform Plan & Drift Check
         run: terraform plan -detailed-exitcode
 
   terraform-apply:
-    needs: terraform-plan # This makes it wait for the plan to finish
+    needs: terraform-plan
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production 
