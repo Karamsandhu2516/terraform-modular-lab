@@ -31,5 +31,5 @@ module "my_web_app" {
 }
 
 output "web_server_ip" {
-  value = module.my_web_app.server_ip 
+  value = module.my_web_app.server_ip
 }

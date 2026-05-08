@@ -5,7 +5,7 @@ on:
     branches: [ "main" ]
 
 jobs:
-  terraform:
+  terraform-plan:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -14,19 +14,27 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: us-east-1
+      - name: Terraform Init
+        run: terraform init
+
+      # THIS IS YOUR DRIFT DETECTION
+      - name: Terraform Plan & Drift Check
+        run: terraform plan -detailed-exitcode
+
+  terraform-apply:
+    needs: terraform-plan # This makes it wait for the plan to finish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production 
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
 
       - name: Terraform Init
         run: terraform init
 
-      - name: Terraform Plan
-        run: terraform plan
-
       - name: Terraform Apply
-        if: github.ref == 'refs/heads/main'
         run: terraform apply -auto-approve
